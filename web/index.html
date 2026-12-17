@@ -1,0 +1,744 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Chess Mate — Pattern Trainer &amp; Play with Friends</title>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <link rel="stylesheet" href="/styles.css?v=16" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <svg class="logo-mark" viewBox="0 0 32 32" aria-hidden="true">
+        <defs>
+          <linearGradient id="cm-logo-grad" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stop-color="#f7d47c" />
+            <stop offset="1" stop-color="#c4862a" />
+          </linearGradient>
+        </defs>
+        <rect x="1" y="1" width="30" height="30" rx="9" fill="url(#cm-logo-grad)" />
+        <g transform="rotate(-16 16 18)" fill="#1d1406">
+          <rect x="15" y="4.6" width="2" height="6" rx="1" />
+          <rect x="12.6" y="6.6" width="6.8" height="2" rx="1" />
+          <path d="M11 12.6c0-1.4 2.2-2.4 5-2.4s5 1 5 2.4c0 1.6-1.4 2.6-2 4.6l1 5h-8l1-5c-.6-2-2-3-2-4.6z" />
+          <rect x="9.6" y="22.6" width="12.8" height="3" rx="1.5" />
+        </g>
+      </svg>
+      <span class="brand-name">Chess <span class="brand-accent">Mate</span></span>
+    </div>
+
+    <nav class="nav-tabs" role="tablist">
+      <button class="nav-tab active" data-tab="trainer" id="tab-btn-trainer" title="Train">
+        <svg class="nav-ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8" /><circle cx="12" cy="12" r="3.5" /></svg>
+        <span class="nav-label">Train</span>
+      </button>
+      <button class="nav-tab" data-tab="levels" id="tab-btn-levels" title="Levels &amp; Skills">
+        <svg class="nav-ico" viewBox="0 0 24 24"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4z" /><path d="M7 6H4v2a3 3 0 0 0 3 3M17 6h3v2a3 3 0 0 1-3 3" /></svg>
+        <span class="nav-label">Levels &amp; Skills</span>
+      </button>
+      <button class="nav-tab" data-tab="openings" id="tab-btn-openings" title="Openings">
+        <svg class="nav-ico" viewBox="0 0 24 24"><path d="M4 5a2 2 0 0 1 2-2h5v17H6a2 2 0 0 0-2 2V5zM20 5a2 2 0 0 0-2-2h-5v17h5a2 2 0 0 1 2 2V5z" /></svg>
+        <span class="nav-label">Openings</span>
+      </button>
+      <button class="nav-tab" data-tab="games" id="tab-btn-games" title="My Games">
+        <svg class="nav-ico" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3" /><path d="M8 9h8M8 13h8M8 17h5" /></svg>
+        <span class="nav-label">Games</span>
+      </button>
+      <button class="nav-tab" data-tab="p2p" id="tab-btn-p2p" title="Play with Friends">
+        <svg class="nav-ico" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2" /><path d="M3.5 19a5.5 5.5 0 0 1 11 0" /><circle cx="17" cy="9" r="2.6" /><path d="M15.5 14.3A4.5 4.5 0 0 1 21 18.6" /></svg>
+        <span class="nav-label">Friends</span>
+        <span class="badge-pill hidden" id="p2p-nav-badge">1</span>
+      </button>
+    </nav>
+
+    <div class="topbar-meta">
+      <button class="player-chip" id="player-level-chip" title="View Levels &amp; Tactical Skills">
+        <span class="pc-lv" id="header-level-label">Lv 1</span>
+        <span class="pc-meta">
+          <span class="pc-elo"><span id="overall-rating-val">1200</span> Elo</span>
+          <span class="pc-xp"><span class="pc-xp-fill" id="header-xp-fill"></span></span>
+        </span>
+      </button>
+
+      <div class="popover-anchor">
+        <button class="icon-btn" id="btn-settings-toggle" aria-expanded="false" aria-controls="settings-popover" title="Board &amp; Engine Settings">
+          <svg class="nav-ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3" /><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z" /></svg>
+          <span class="status-dot gear-dot off" id="sf-dot"></span>
+        </button>
+        <div class="popover hidden" id="settings-popover" role="dialog" aria-label="Settings">
+          <div class="popover-row">
+            <span class="field-label" style="margin:0;">Coach Engine</span>
+            <span id="sf-label" class="muted" style="font-size:0.78rem;">Checking Stockfish…</span>
+          </div>
+          <div class="popover-section">
+            <label class="field-label" for="piece-set-select">Piece Set</label>
+            <select id="piece-set-select">
+              <option value="army">Plastic Army (Toy Soldiers)</option>
+              <option value="dubrovny">Dubrovnik 1950 (Classic Wood)</option>
+            </select>
+          </div>
+          <div class="popover-section">
+            <label class="field-label" for="board-theme-select">Board Surface</label>
+            <select id="board-theme-select">
+              <option value="walnut">Warm Walnut</option>
+              <option value="chesscom">Chess.com Green</option>
+              <option value="slate">Tournament Slate</option>
+            </select>
+          </div>
+          <div class="popover-row" style="margin-top:11px;">
+            <span style="font-size:0.84rem;">Sound Effects</span>
+            <button class="btn btn-sm" id="sound-toggle-btn">On</button>
+          </div>
+          <div class="popover-row" style="margin-top:8px;">
+            <span style="font-size:0.84rem;">Stockfish Eval Bar</span>
+            <button class="btn btn-sm" id="btn-eval-toggle">Off</button>
+          </div>
+          <div class="popover-row" style="margin-top:8px;">
+            <span style="font-size:0.84rem;">2D Army Strip</span>
+            <button class="btn btn-sm" id="btn-bf-strip-toggle">Off</button>
+          </div>
+          <div class="popover-row" style="margin-top:8px;">
+            <span style="font-size:0.84rem;">Unlock All Levels</span>
+            <button class="btn btn-sm" id="btn-unlock-all-toggle">Off</button>
+          </div>
+          <div class="popover-hint muted">Shortcuts: H hint · F flip · E eval · Space next</div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="app-shell">
+    <!-- Global Incoming Challenge Banner (visible on any tab) -->
+    <div id="global-challenge-banner" class="challenge-alert hidden"></div>
+
+    <!-- ==================== TAB 1: PATTERN TRAINER ==================== -->
+    <section id="tab-trainer" class="tab-panel active">
+      <div class="trainer-grid">
+        <!-- Hero 2D Board Column -->
+        <div class="board-stage">
+          <div class="board-top-meta">
+            <div class="turn-badge">
+              <span class="color-swatch white" id="trainer-turn-swatch"></span>
+              <span id="trainer-turn-text">Loading position…</span>
+            </div>
+            <div class="scent-pills">
+              <span class="pill" id="puzzle-source-badge">Opening</span>
+              <span class="pill gold" id="puzzle-rating-badge">1200</span>
+            </div>
+          </div>
+
+          <div class="board-and-eval">
+            <div class="eval-bar hidden" id="trainer-eval-bar">
+              <span class="eval-label top" id="eval-label-top"></span>
+              <div class="eval-fill" id="eval-fill"></div>
+              <span class="eval-label bottom" id="eval-label-bottom">0.0</span>
+            </div>
+            <div id="trainer-board" style="flex:1;"></div>
+          </div>
+
+          <div class="board-bottom-bar">
+            <div class="board-actions">
+              <button class="btn btn-sm" id="btn-hint" title="Progressive hint (H)">💡 Hint</button>
+              <button class="btn btn-sm" id="btn-flip" title="Flip board (F)">⇅ Flip</button>
+              <div class="popover-anchor">
+                <button class="btn btn-sm" id="btn-tools-toggle" aria-expanded="false" aria-controls="board-tools-popover">Tools ▾</button>
+                <div class="popover popover-up hidden" id="board-tools-popover">
+                  <button class="menu-item" id="btn-retry">↺ Retry Position</button>
+                  <button class="menu-item" id="btn-solution">👁 Reveal Solution</button>
+                  <button class="menu-item" id="btn-sf-lines">⚡ Stockfish Lines (MultiPV)</button>
+                  <button class="menu-item" id="btn-eval-toggle-menu">📊 Toggle Eval Bar</button>
+                </div>
+              </div>
+            </div>
+            <button class="btn btn-primary btn-sm" id="btn-next-puzzle" title="Next Puzzle (Space)">Next Puzzle →</button>
+          </div>
+
+          <!-- Disclosed Stockfish MultiPV Card -->
+          <div class="card compact hidden" id="sf-lines-card">
+            <div class="card-header">
+              <h3 class="card-title">Stockfish 19 Analysis</h3>
+              <button class="btn btn-sm" id="btn-close-sf-lines">Close</button>
+            </div>
+            <div id="sf-lines-body" class="muted">Analyzing position…</div>
+          </div>
+        </div>
+
+        <!-- Approachable Game-Style Studio Rail -->
+        <aside class="studio-rail">
+          <!-- Active Level / Skill Quest Header Card -->
+          <div class="quest-card" id="active-quest-card">
+            <div class="quest-top">
+              <div class="quest-badge-row">
+                <span class="quest-emblem" id="quest-emblem">LV 1</span>
+                <div>
+                  <div class="quest-title" id="quest-title">Level 1 · Foundations</div>
+                  <div class="quest-sub" id="quest-subtitle">All Repertoire · Adaptive Coach</div>
+                </div>
+              </div>
+              <div class="quest-actions">
+                <button class="btn btn-sm" id="btn-open-levels-map" title="Open Campaign Levels &amp; Tactical Skills">Map</button>
+                <button class="btn btn-sm" id="btn-filters-toggle" aria-expanded="false" aria-controls="filters-drawer">Filters ▾</button>
+              </div>
+            </div>
+
+            <div class="quest-progress-row" id="quest-progress-row">
+              <div class="level-pips" id="quest-pips"></div>
+              <div class="quest-stars" id="quest-stars">☆☆☆</div>
+            </div>
+            <div class="quest-meta-row">
+              <span id="quest-progress-label" class="muted">0 / 5 puzzles to clear Level 1</span>
+              <span id="quest-daily-label" class="daily-pill">Today: 0/5</span>
+            </div>
+          </div>
+
+          <!-- Progressively Disclosed Filters & Woodpecker Drawer -->
+          <div class="drawer hidden" id="filters-drawer">
+            <div class="drawer-row" style="margin-bottom:12px;">
+              <span class="field-label" style="margin:0;">Training Mode</span>
+              <div class="segmented" id="mode-segmented">
+                <button class="active" data-mode="coach" id="mode-btn-coach">Campaign / Coach</button>
+                <button data-mode="woodpecker" id="mode-btn-woodpecker">Woodpecker</button>
+              </div>
+            </div>
+
+            <div class="filter-grid">
+              <div>
+                <label class="field-label" for="filter-opening">Opening</label>
+                <select id="filter-opening">
+                  <option value="all">All Repertoire</option>
+                  <option value="london_system">London System (White)</option>
+                  <option value="ruy_lopez">Ruy Lopez (White)</option>
+                  <option value="kings_indian_defense">King's Indian (Black)</option>
+                  <option value="caro_kann_defense">Caro-Kann (Black)</option>
+                </select>
+              </div>
+              <div>
+                <label class="field-label" for="filter-level">Campaign Level</label>
+                <select id="filter-level">
+                  <option value="adaptive">Adaptive (Auto Elo)</option>
+                  <option value="1">Lv 1 · Foundations (≤1050)</option>
+                  <option value="2">Lv 2 · Club Tactician</option>
+                  <option value="3">Lv 3 · Pattern Hunter</option>
+                  <option value="4">Lv 4 · Sharp Calculator</option>
+                  <option value="5">Lv 5 · Repertoire Master</option>
+                  <option value="6">Lv 6 · Grandmaster Trial</option>
+                </select>
+              </div>
+              <div>
+                <label class="field-label" for="filter-skill">Tactical Skill</label>
+                <select id="filter-skill">
+                  <option value="all">All Skills</option>
+                  <option value="mate_in_1">♔ Mate in 1</option>
+                  <option value="mate_in_2">♕ Mate in 2</option>
+                  <option value="mate_in_3_plus">⚔ Mate in 3+</option>
+                  <option value="forks">🔀 Forks</option>
+                  <option value="pins">📌 Pins</option>
+                  <option value="discovered">⚡ Discovered Attacks</option>
+                  <option value="skewers">🏹 Skewers &amp; Deflection</option>
+                  <option value="sacrifices">🔥 Sacrifices</option>
+                  <option value="kingside">🏰 Kingside &amp; Back-Rank</option>
+                  <option value="traps_endgame">🎯 Traps &amp; Endgames</option>
+                </select>
+              </div>
+              <div>
+                <label class="field-label" for="filter-source">Puzzle Source</label>
+                <select id="filter-source">
+                  <option value="all">Openings + My Games</option>
+                  <option value="opening">Opening Bank</option>
+                  <option value="my_games">My Games Only</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- Subtle hidden legacy theme select kept synced for fine-grained filtering -->
+            <div style="margin-top:10px;display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+              <div>
+                <label class="field-label" for="filter-theme">Exact Lichess Motif</label>
+                <select id="filter-theme">
+                  <option value="all">Any Motif</option>
+                </select>
+              </div>
+              <div>
+                <label class="field-label" for="filter-difficulty">Adaptive Offset</label>
+                <select id="filter-difficulty">
+                  <option value="adaptive">Balanced</option>
+                  <option value="easier">Warm-Up (−250)</option>
+                  <option value="harder">Stretch (+280)</option>
+                </select>
+              </div>
+            </div>
+
+            <div id="woodpecker-panel" class="hidden" style="margin-top:12px;padding-top:12px;border-top:1px solid var(--border-soft);">
+              <div id="woodpecker-setup" class="filter-grid" style="align-items:end;">
+                <div>
+                  <label class="field-label" for="wp-size-select">Woodpecker Set</label>
+                  <select id="wp-size-select">
+                    <option value="8">8 Puzzles (Quick)</option>
+                    <option value="12" selected>12 Puzzles (Standard)</option>
+                    <option value="20">20 Puzzles (Deep)</option>
+                  </select>
+                </div>
+                <button class="btn btn-gold" id="btn-start-woodpecker" style="width:100%;">Start Cycle 1</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Active Woodpecker Banner -->
+          <div id="woodpecker-active" class="woodpecker-banner hidden">
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <strong id="wp-cycle-title">Cycle 1</strong>
+              <span id="wp-timer" style="font-family:monospace;font-weight:800;color:var(--gold);">00:00</span>
+            </div>
+            <div class="progress-track"><div class="progress-fill" id="wp-progress-fill" style="width:0%"></div></div>
+            <div style="display:flex;justify-content:space-between;font-size:0.78rem;color:var(--text-muted);">
+              <span id="wp-count-label">0 / 12 solved</span>
+              <span id="wp-target-label">Target: 05:00</span>
+            </div>
+            <div id="wp-history-list" style="margin-top:6px;font-size:0.75rem;color:var(--text-muted);"></div>
+            <div style="display:flex;gap:8px;margin-top:10px;">
+              <button class="btn btn-primary btn-sm hidden" id="btn-wp-next-cycle">Start Next Cycle (Faster Pace)</button>
+              <button class="btn btn-sm" id="btn-wp-new-set">New Set</button>
+            </div>
+          </div>
+
+          <!-- Optional 2D Side-View Army Strip (off by default, toggleable in Settings) -->
+          <div id="trainer-battlefield" class="battlefield-panel hidden"></div>
+
+          <!-- Level Clear Celebration Banner (appears right when a level is beat!) -->
+          <div id="level-clear-banner" class="level-clear-card hidden">
+            <div class="level-clear-top">
+              <div>
+                <div class="level-clear-kicker">🎉 LEVEL CLEARED!</div>
+                <div class="level-clear-title" id="level-clear-title">Level 1 · Foundations</div>
+              </div>
+              <div class="level-clear-stars" id="level-clear-stars">★★★</div>
+            </div>
+            <div class="muted" id="level-clear-sub" style="margin-top:4px;">+100 Bonus XP · Next stage unlocked!</div>
+            <div style="display:flex;gap:8px;margin-top:11px;">
+              <button class="btn btn-primary btn-sm" id="btn-advance-next-level">Advance to Level 2 →</button>
+              <button class="btn btn-sm" id="btn-view-levels-after-clear">View Map</button>
+            </div>
+          </div>
+
+          <!-- Primary Hero Coach Card -->
+          <div class="card coach-card">
+            <div class="card-header">
+              <div>
+                <h2 class="coach-title" id="puzzle-title">Find the Pattern</h2>
+                <div class="muted" id="puzzle-variant-badge" style="font-size:0.8rem;margin-top:2px;">Compressed Repertoire</div>
+              </div>
+              <span class="eval-spinner hidden" id="coach-thinking-pill">Coach thinking…</span>
+            </div>
+
+            <div class="coach-box" id="coach-feedback-box">
+              Play the strongest forcing continuation. Right-click drag to sketch calculation arrows.
+            </div>
+
+            <!-- Graceful Empty-State Recovery CTA -->
+            <div id="empty-puzzle-cta" class="hidden" style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap;">
+              <button class="btn btn-primary btn-sm" id="btn-recover-openings">Switch to Opening Bank</button>
+              <button class="btn btn-sm" id="btn-recover-import">Import a Game →</button>
+            </div>
+
+            <!-- Post-Solve XP Rewards, Skill Level-Ups & ChessPage1 Explanation -->
+            <div id="post-solve-reveal" class="hidden">
+              <div class="xp-rewards-row" id="xp-rewards-row"></div>
+              <div class="theme-tags" id="puzzle-theme-tags"></div>
+              <div id="puzzle-explanation-box" class="explanation-text"></div>
+            </div>
+          </div>
+
+          <!-- Sharpen Next: weakest tactical skills, one click to drill -->
+          <div class="card focus-card" id="focus-skills-card">
+            <div class="card-header" style="margin-bottom:8px;">
+              <h3 class="card-title">Sharpen Next</h3>
+              <button class="btn-link" id="btn-all-skills">All skills →</button>
+            </div>
+            <div class="focus-skill-list" id="focus-skills-list"></div>
+          </div>
+
+          <!-- Subtle Opening Mastery Strip -->
+          <button class="mastery-strip" id="btn-mastery-toggle" aria-expanded="false">
+            <span id="mastery-opening-title" style="font-weight:700;">Repertoire</span>
+            <span class="pill green" id="mastery-tier-badge">Club Builder</span>
+            <span class="muted">Elo <strong id="stat-rating" style="color:var(--text);">1200</strong></span>
+            <span class="muted">🔥 <strong id="stat-streak" style="color:var(--text);">0</strong></span>
+            <span class="muted" style="margin-left:auto;">Stats ▾</span>
+          </button>
+
+          <div class="drawer hidden" id="mastery-drawer">
+            <div class="stats-row">
+              <div class="stat-tile">
+                <div class="stat-val" id="stat-solved">0</div>
+                <div class="stat-lbl">Solved</div>
+              </div>
+              <div class="stat-tile">
+                <div class="stat-val" id="stat-accuracy">0%</div>
+                <div class="stat-lbl">Accuracy</div>
+              </div>
+              <div class="stat-tile">
+                <div class="stat-val" id="stat-due">0</div>
+                <div class="stat-lbl">Due Review</div>
+              </div>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: LEVELS & TACTICAL SKILLS MAP ==================== -->
+    <section id="tab-levels" class="tab-panel">
+      <!-- Player Journey Hero Header -->
+      <div class="journey-hero">
+        <div class="journey-player">
+          <div class="player-crest" id="map-player-level">1</div>
+          <div style="flex:1;min-width:200px;">
+            <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+              <h1 class="journey-title" id="map-player-rank">Pawn Learner</h1>
+              <span class="pill gold" id="map-player-rating">1200 Elo</span>
+            </div>
+            <div class="xp-bar-wrap">
+              <div class="progress-track lg"><div class="progress-fill" id="map-player-xp-fill" style="width:0%"></div></div>
+              <span class="muted" id="map-player-xp-text" style="font-size:0.78rem;white-space:nowrap;">0 / 60 XP</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="journey-kpis">
+          <div class="kpi-pill">
+            <div class="kpi-val" id="map-daily-val">0 / 5</div>
+            <div class="kpi-lbl">Daily Goal</div>
+          </div>
+          <div class="kpi-pill">
+            <div class="kpi-val" id="map-stars-val">★ 0 / 18</div>
+            <div class="kpi-lbl">Level Stars</div>
+          </div>
+          <div class="kpi-pill">
+            <div class="kpi-val" id="map-streak-val">🔥 0</div>
+            <div class="kpi-lbl">Best Streak</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Opening Campaign Picker -->
+      <div class="section-bar">
+        <div>
+          <h2 class="section-heading">Campaign Levels</h2>
+          <p class="muted" style="margin:2px 0 0;">Beat each stage to unlock tougher tactical patterns — earn 3★ for 88%+ clean accuracy.</p>
+        </div>
+        <div class="opening-pills" id="levels-opening-pills">
+          <button class="op-pill active" data-op="all">All Repertoire</button>
+          <button class="op-pill" data-op="london_system">London System</button>
+          <button class="op-pill" data-op="ruy_lopez">Ruy Lopez</button>
+          <button class="op-pill" data-op="kings_indian_defense">King's Indian</button>
+          <button class="op-pill" data-op="caro_kann_defense">Caro-Kann</button>
+        </div>
+      </div>
+
+      <div class="campaign-grid" id="campaign-levels-grid"></div>
+
+      <!-- Tactical Skill Breakdown Grid -->
+      <div class="section-bar" style="margin-top:30px;">
+        <div>
+          <h2 class="section-heading">Tactical Skills Breakdown</h2>
+          <p class="muted" style="margin:2px 0 0;">Each puzzle type tracks its own skill level (Lv 1–5) and adapts difficulty as you master it.</p>
+        </div>
+      </div>
+
+      <div class="skills-grid" id="skills-breakdown-grid"></div>
+    </section>
+
+    <!-- ==================== TAB 3: OPENING BLUEPRINTS ==================== -->
+    <section id="tab-openings" class="tab-panel">
+      <div class="page-head">
+        <h1 class="page-title">Opening Blueprints</h1>
+        <p class="page-sub">One plan per opening — the setup, the golden rules, and the tactics that keep coming back.</p>
+      </div>
+      <div class="openings-layout">
+        <div>
+          <h2 class="section-heading" style="margin-bottom:12px;">Your Repertoire</h2>
+          <div id="opening-selector-list"></div>
+          <div class="card" style="margin-top:12px;">
+            <h3 class="card-title" style="margin-bottom:6px;">Detected From Your Games</h3>
+            <div id="frequent-openings-list" class="muted">Import games in the Games tab to detect openings you play most often.</div>
+          </div>
+        </div>
+
+        <div class="card" id="opening-blueprint-card">
+          <div class="card-header">
+            <div>
+              <h2 id="bp-name" style="margin:0;font-size:1.22rem;">London System</h2>
+              <div id="bp-tagline" class="muted"></div>
+            </div>
+            <button class="btn btn-primary" id="btn-train-this-opening">Play Opening Campaign →</button>
+          </div>
+
+          <div class="blueprint-detail" style="margin-top:14px;">
+            <div>
+              <div id="blueprint-board"></div>
+              <p class="muted" id="bp-ideal-setup" style="margin-top:10px;line-height:1.48;"></p>
+            </div>
+
+            <div>
+              <div class="coach-box" id="bp-thesis" style="margin-bottom:14px;"></div>
+
+              <h3 class="card-title" style="margin-bottom:8px;">Golden Rules (One Plan, Many Replies)</h3>
+              <ul id="bp-rules" style="margin:0 0 14px;padding-left:18px;line-height:1.58;font-size:0.87rem;color:#e6dfd4;"></ul>
+
+              <h3 class="card-title" style="margin-bottom:8px;">Key Pawn Breaks</h3>
+              <ul id="bp-breaks" style="margin:0;padding-left:18px;line-height:1.52;font-size:0.85rem;color:var(--gold);"></ul>
+            </div>
+          </div>
+
+          <div class="variants-head">
+            <h3 class="card-title">Compressed Variants</h3>
+            <span class="muted" style="font-size:0.76rem;">Every reply your opponent can choose, folded into one plan</span>
+          </div>
+          <div id="bp-variants" class="variants-grid"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 4: MY GAMES & IMPORT ==================== -->
+    <section id="tab-games" class="tab-panel">
+      <div class="page-head">
+        <h1 class="page-title">My Games</h1>
+        <p class="page-sub">Bring in your games — Stockfish finds the tactics you missed and turns them into personal puzzles.</p>
+      </div>
+      <div class="two-col">
+        <div class="panel-stack">
+          <div class="card">
+            <div class="card-header">
+              <h3 class="card-title">Import from Lichess or Chess.com</h3>
+            </div>
+            <p class="muted" style="margin-top:0;">Detect the openings you play most often and let Stockfish 19 turn your missed tactics into custom puzzles.</p>
+            <div class="filter-grid">
+              <div>
+                <label class="field-label" for="import-platform">Platform</label>
+                <select id="import-platform">
+                  <option value="lichess">Lichess</option>
+                  <option value="chesscom">Chess.com</option>
+                </select>
+              </div>
+              <div>
+                <label class="field-label" for="import-max-games">Recent Games</label>
+                <input type="number" id="import-max-games" value="5" min="1" max="15" />
+              </div>
+            </div>
+            <div style="margin-top:10px;">
+              <label class="field-label" for="import-username">Username</label>
+              <input type="text" id="import-username" placeholder="Your Lichess or Chess.com username" />
+            </div>
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-top:12px;">
+              <label style="font-size:0.83rem;display:flex;align-items:center;gap:6px;cursor:pointer;">
+                <input type="checkbox" id="import-auto-mine" checked /> Auto-mine with Stockfish
+              </label>
+              <button class="btn btn-primary" id="btn-import-account">Import Games</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h3 class="card-title">Paste PGN</h3>
+              <button class="btn btn-sm" id="btn-load-sample-pgn">Load Sample London Game</button>
+            </div>
+            <textarea id="pgn-input" rows="6" placeholder="Paste one or more PGNs here…"></textarea>
+            <div style="display:flex;gap:10px;align-items:center;margin-top:10px;">
+              <input type="text" id="pgn-player-hint" placeholder="Your name in PGN (optional)" style="flex:1;" />
+              <button class="btn btn-primary" id="btn-import-pgn">Import &amp; Mine</button>
+            </div>
+          </div>
+
+          <details class="card">
+            <summary style="cursor:pointer;font-weight:700;font-size:0.9rem;">Advanced: Import Lichess Puzzle CSV Rows</summary>
+            <p class="muted" style="margin:8px 0;">Paste rows from <code>lichess_db_puzzle.csv</code> to expand your local opening library.</p>
+            <textarea id="lichess-csv-input" rows="3" placeholder="PuzzleId,FEN,Moves,Rating,RatingDeviation,Popularity,NbPlays,Themes,GameUrl,OpeningTags"></textarea>
+            <div style="display:flex;justify-content:flex-end;margin-top:8px;">
+              <button class="btn btn-sm" id="btn-import-csv">Import CSV</button>
+            </div>
+          </details>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h3 class="card-title">Your Imported &amp; Friend Games</h3>
+            <button class="btn btn-sm" id="btn-refresh-games">Refresh</button>
+          </div>
+          <div id="games-list"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 5: PLAY WITH FRIENDS (IROH P2P) ==================== -->
+    <section id="tab-p2p" class="tab-panel">
+      <div class="page-head">
+        <h1 class="page-title">Play with Friends</h1>
+        <p class="page-sub">Direct, encrypted computer-to-computer games — no accounts, no servers in the middle.</p>
+      </div>
+      <div class="steps-strip">
+        <div class="step"><span class="step-num">1</span><div><strong>Copy your invite</strong><span>Send it over any chat app</span></div></div>
+        <div class="step"><span class="step-num">2</span><div><strong>Friend pastes it</strong><span>They challenge you from their PC</span></div></div>
+        <div class="step"><span class="step-num">3</span><div><strong>Play live</strong><span>Moves, clocks &amp; chat — auto-saved</span></div></div>
+      </div>
+      <div id="p2p-lobby-section">
+        <div class="two-col">
+          <div class="panel-stack">
+            <div class="card">
+              <div class="card-header">
+                <h3 class="card-title">Your P2P Board</h3>
+                <span class="pill green" id="p2p-conn-badge">Iroh QUIC Ready</span>
+              </div>
+              <p class="muted" style="margin-top:0;">
+                Direct encrypted computer-to-computer play (NAT hole-punching + relay fallback built in). Share your invite address with a friend running this app.
+              </p>
+
+              <div class="filter-grid" style="margin-bottom:12px;">
+                <div>
+                  <label class="field-label" for="p2p-display-name">Display Name</label>
+                  <div style="display:flex;gap:6px;">
+                    <input type="text" id="p2p-display-name" value="Player" />
+                    <button class="btn btn-sm" id="btn-save-p2p-name">Save</button>
+                  </div>
+                </div>
+                <div>
+                  <label class="field-label">Availability</label>
+                  <button class="btn btn-primary" id="btn-toggle-hosting" style="width:100%;">Board Open</button>
+                </div>
+              </div>
+
+              <label class="field-label">Shareable Invite Address</label>
+              <div class="invite-box">
+                <input type="text" id="my-invite-address" readonly value="Generating encrypted invite…" />
+                <button class="btn btn-gold" id="btn-copy-invite">Copy</button>
+              </div>
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px;">
+                <span class="muted" id="p2p-endpoint-meta" style="font-size:0.75rem;"></span>
+                <button class="btn btn-danger btn-sm" id="btn-rotate-invite">Revoke Invite</button>
+              </div>
+            </div>
+
+            <div class="card" id="p2p-pending-card">
+              <h3 class="card-title" style="margin-bottom:8px;">Challenges</h3>
+              <div id="p2p-pending-body"></div>
+            </div>
+          </div>
+
+          <div class="panel-stack">
+            <div class="card">
+              <div class="card-header">
+                <h3 class="card-title">Connect to a Friend</h3>
+              </div>
+              <div class="filter-grid" style="margin-bottom:8px;">
+                <div>
+                  <label class="field-label" for="friend-alias-input">Friend Label</label>
+                  <input type="text" id="friend-alias-input" placeholder="e.g. Alex's PC" />
+                </div>
+                <div>
+                  <label class="field-label" for="challenge-time-select">Time Control</label>
+                  <select id="challenge-time-select">
+                    <option value="600:0" selected>10+0 Rapid</option>
+                    <option value="900:10">15+10 Classical</option>
+                    <option value="300:0">5+0 Blitz</option>
+                    <option value="180:2">3+2 Blitz</option>
+                    <option value="0:0">Unlimited</option>
+                  </select>
+                </div>
+              </div>
+              <label class="field-label" for="friend-invite-input">Friend's Invite Address</label>
+              <textarea id="friend-invite-input" rows="2" placeholder="Paste chess-invite:v1:…"></textarea>
+              <div style="display:flex;gap:8px;align-items:center;margin-top:10px;flex-wrap:wrap;">
+                <select id="challenge-color-select" style="width:auto;">
+                  <option value="random">Random Color</option>
+                  <option value="white">Play White</option>
+                  <option value="black">Play Black</option>
+                </select>
+                <button class="btn" id="btn-save-friend">Save Friend</button>
+                <button class="btn btn-primary" id="btn-quick-challenge">Challenge</button>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <h3 class="card-title">Saved Friends</h3>
+              </div>
+              <div id="friends-list"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Active P2P Match View -->
+      <div id="p2p-match-section" class="hidden" style="margin-top:16px;">
+        <div class="p2p-match-layout">
+          <div class="board-stage">
+            <div class="board-top-meta">
+              <div class="turn-badge">
+                <span class="color-swatch black" id="p2p-top-swatch"></span>
+                <span id="p2p-top-name">Opponent</span>
+              </div>
+              <div class="clock-pill" id="p2p-top-clock">10:00</div>
+            </div>
+
+            <div id="p2p-board"></div>
+
+            <div class="board-top-meta">
+              <div class="turn-badge">
+                <span class="color-swatch white" id="p2p-bottom-swatch"></span>
+                <span id="p2p-bottom-name">You</span>
+              </div>
+              <div class="clock-pill" id="p2p-bottom-clock">10:00</div>
+            </div>
+          </div>
+
+          <div class="panel-stack">
+            <div class="card">
+              <div class="card-header">
+                <h3 class="card-title" id="p2p-match-status-title">Live Encrypted Match</h3>
+                <button class="btn btn-sm" id="btn-p2p-flip">⇅ Flip</button>
+              </div>
+              <div id="p2p-match-banner" class="coach-box" style="margin-bottom:10px;">Game in progress.</div>
+              <div id="p2p-offer-bar" class="hidden" style="display:flex;gap:8px;margin-bottom:10px;"></div>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                <button class="btn btn-sm" id="btn-p2p-draw">½ Draw</button>
+                <button class="btn btn-danger btn-sm" id="btn-p2p-resign">⚑ Resign</button>
+                <button class="btn btn-gold btn-sm hidden" id="btn-p2p-rematch">↻ Rematch</button>
+                <button class="btn btn-primary btn-sm hidden" id="btn-p2p-mine-finished">⚡ Mine Puzzles</button>
+              </div>
+            </div>
+
+            <div id="p2p-battlefield" class="battlefield-panel hidden"></div>
+
+            <div class="card">
+              <h3 class="card-title" style="margin-bottom:8px;">Moves</h3>
+              <div class="moves-log" id="p2p-moves-log">No moves yet.</div>
+            </div>
+
+            <div class="card">
+              <h3 class="card-title" style="margin-bottom:8px;">Table Chat</h3>
+              <div class="chat-log" id="p2p-chat-log"></div>
+              <div style="display:flex;gap:8px;margin-top:8px;">
+                <input type="text" id="p2p-chat-input" placeholder="Send encrypted message…" />
+                <button class="btn btn-primary btn-sm" id="btn-p2p-chat-send">Send</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="app-footer">
+    <span><strong>Chess Mate</strong> · Pattern trainer &amp; play with friends</span>
+    <span>Stockfish 19 · Lichess CC0 puzzles · Dubrovnik pieces by sadsnake1 (CC BY-NC-SA 4.0)</span>
+  </footer>
+
+  <div class="toast-container" id="toast-container"></div>
+
+  <script src="/dubrovnik.js?v=16"></script>
+  <script src="/sound.js?v=16"></script>
+  <script src="/battlefield.js?v=16"></script>
+  <script src="/board.js?v=16"></script>
+  <script src="/app.js?v=16"></script>
+</body>
+</html>

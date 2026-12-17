@@ -1,0 +1,50 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+cd "$ROOT_DIR"
+
+CARGO_CMD="cargo"
+if ! command -v cargo >/dev/null 2>&1 && command -v mise >/dev/null 2>&1; then
+  CARGO_CMD="mise x rust@1.99.0 -- cargo"
+fi
+
+echo "=== 1. Running Rust unit & integration tests (all 1,200 puzzles, Stockfish 19, Iroh P2P) ==="
+$CARGO_CMD test -- --nocapture
+
+echo "=== 2. Building server binary ==="
+$CARGO_CMD build
+
+echo "=== 3. Running live 2-node Chromium Playwright E2E test ==="
+TMP_DIR="$(mktemp -d)"
+PID_A=""
+PID_B=""
+cleanup() {
+  [ -n "$PID_A" ] && kill "$PID_A" 2>/dev/null || true
+  [ -n "$PID_B" ] && kill "$PID_B" 2>/dev/null || true
+  rm -rf "$TMP_DIR"
+}
+trap cleanup EXIT
+
+./target/debug/chess --port 4210 --data-dir "${TMP_DIR}/node_a" --name "Celso" > "${TMP_DIR}/a.log" 2>&1 &
+PID_A=$!
+./target/debug/chess --port 4211 --data-dir "${TMP_DIR}/node_b" --name "Friend" > "${TMP_DIR}/b.log" 2>&1 &
+PID_B=$!
+
+for i in $(seq 1 40); do
+  if curl -sf http://127.0.0.1:4210/api/health >/dev/null && curl -sf http://127.0.0.1:4211/api/health >/dev/null; then
+    break
+  fi
+  sleep 0.25
+done
+
+if [ -z "${PLAYWRIGHT_PATH:-}" ] && command -v mise >/dev/null 2>&1; then
+  PW_BASE="$(mise where npm:playwright 2>/dev/null || true)"
+  if [ -n "$PW_BASE" ] && [ -d "${PW_BASE}/lib/node_modules/playwright" ]; then
+    export PLAYWRIGHT_PATH="${PW_BASE}/lib/node_modules/playwright"
+  elif [ -n "$PW_BASE" ] && [ -d "${PW_BASE}/node_modules/playwright" ]; then
+    export PLAYWRIGHT_PATH="${PW_BASE}/node_modules/playwright"
+  fi
+fi
+
+NODE_A_URL=http://127.0.0.1:4210 NODE_B_URL=http://127.0.0.1:4211 node tests/e2e_test.mjs

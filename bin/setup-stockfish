@@ -1,0 +1,42 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+OUT_BIN="${ROOT_DIR}/engines/stockfish"
+mkdir -p "${ROOT_DIR}/engines"
+
+OS="$(uname -s)"
+ARCH="$(uname -m)"
+
+if [ "$OS" = "Darwin" ]; then
+  if command -v brew >/dev/null 2>&1; then
+    echo "Installing Stockfish via Homebrew..."
+    brew list stockfish >/dev/null 2>&1 || brew install stockfish
+    ln -sf "$(command -v stockfish)" "$OUT_BIN"
+    echo "Linked Stockfish at ${OUT_BIN}"
+    exit 0
+  else
+    echo "On macOS, install Stockfish with: brew install stockfish" >&2
+    exit 1
+  fi
+fi
+
+case "$ARCH" in
+  x86_64|amd64) ASSET="stockfish-linux-x86-64-universal.tar.gz" ;;
+  aarch64|arm64) ASSET="stockfish-linux-arm64-universal.tar.gz" ;;
+  *) echo "Unsupported architecture: $ARCH" >&2; exit 1 ;;
+esac
+
+TAG="$(curl -fsSL -A "chess-mate/0.1" https://api.github.com/repos/official-stockfish/Stockfish/releases/latest | grep -m1 '"tag_name"' | cut -d '"' -f4)"
+URL="https://github.com/official-stockfish/Stockfish/releases/download/${TAG}/${ASSET}"
+
+echo "Downloading Stockfish ${TAG} (${ASSET})..."
+TMP_DIR="$(mktemp -d)"
+trap 'rm -rf "$TMP_DIR"' EXIT
+curl -fsSL -A "chess-mate/0.1" "$URL" -o "${TMP_DIR}/sf.tar.gz"
+tar -xzf "${TMP_DIR}/sf.tar.gz" -C "$TMP_DIR"
+SF_BIN="$(find "$TMP_DIR" -type f -executable -name 'stockfish*' | head -n 1)"
+cp "$SF_BIN" "$OUT_BIN"
+chmod +x "$OUT_BIN"
+echo "Installed Stockfish at ${OUT_BIN}:"
+printf "uci\nquit\n" | "$OUT_BIN" | head -n 4

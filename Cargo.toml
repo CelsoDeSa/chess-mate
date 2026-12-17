@@ -1,0 +1,29 @@
+[package]
+name = "chess"
+version = "0.1.0"
+edition = "2021"
+description = "Chess Mate — Chess Pattern Recognition Trainer & Iroh P2P Multiplayer"
+
+[dependencies]
+axum = { version = "0.8.9", features = ["ws"] }
+base64 = "0.22"
+chrono = { version = "0.4", features = ["serde"] }
+clap = { version = "4", features = ["derive", "env"] }
+futures-util = "0.3"
+iroh = "1.4.1"
+iroh-base = "1.4.1"
+rand = "0.8"
+reqwest = { version = "0.12.28", default-features = false, features = ["json", "rustls-tls"] }
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+shakmaty = "0.27"
+sqlx = { version = "0.8.6", features = ["runtime-tokio", "sqlite", "chrono"] }
+thiserror = "2"
+tokio = { version = "1.54.1", features = ["full"] }
+tower-http = { version = "0.6.11", features = ["fs", "cors", "trace"] }
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }
+uuid = { version = "1", features = ["v4", "serde"] }
+
+[dev-dependencies]
+tempfile = "3"

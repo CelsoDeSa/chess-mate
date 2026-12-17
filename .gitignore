@@ -1,0 +1,11 @@
+/target
+/.data
+/.data-*
+/engines/*
+*.db
+*.db-shm
+*.db-wal
+.DS_Store
+node_modules
+test-results
+playwright-report
